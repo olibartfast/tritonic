@@ -12,14 +12,14 @@
 #include <thread>
 #include "neuriplo/tasks/core/batch_postprocess.hpp"
 #include "neuriplo/tasks/core/batch_preprocess.hpp"
-#include "neuriplo/tasks/core/opencv_interop.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/core/task_factory.hpp"
 #include "tritonic/core/encoded_image.hpp"
 #include "tritonic/core/gpu_segmentation.hpp"
 
 namespace {
 neuriplo_tasks::vision::Image ToTaskImage(const cv::Mat& image) {
-    return neuriplo_tasks::vision::opencv::copyFromCvMat(image);
+    return tritonic::core::opencv::copyFromCvMat(image);
 }
 
 std::vector<neuriplo_tasks::vision::Image> ToTaskImages(const std::vector<cv::Mat>& images) {
@@ -715,7 +715,7 @@ bool App::isBatchableImageTask() const {
     return type == neuriplo_tasks::TaskType::Classification ||
            type == neuriplo_tasks::TaskType::Detection ||
            type == neuriplo_tasks::TaskType::InstanceSegmentation ||
-           type == neuriplo_tasks::TaskType::PoseEstimation ||
+           type == neuriplo_tasks::TaskType::HumanPoseEstimation2D ||
            type == neuriplo_tasks::TaskType::DepthEstimation ||
            type == neuriplo_tasks::TaskType::OpenVocabDetection;
 }
@@ -964,7 +964,7 @@ void App::processImages(const std::vector<std::string>& sourceNames) {
                 if (std::holds_alternative<neuriplo_tasks::OpticalFlow>(prediction)) {
                     neuriplo_tasks::OpticalFlow flow =
                         std::get<neuriplo_tasks::OpticalFlow>(prediction);
-                    neuriplo_tasks::toCvMat(flow.flow).copyTo(image);
+                    tritonic::core::opencv::toCvMat(flow.flow).copyTo(image);
                 }
             }
 
@@ -1121,7 +1121,7 @@ void App::processVideo(const std::string& sourceName) {
                     if (std::holds_alternative<neuriplo_tasks::OpticalFlow>(prediction)) {
                         neuriplo_tasks::OpticalFlow flow =
                             std::get<neuriplo_tasks::OpticalFlow>(prediction);
-                        neuriplo_tasks::toCvMat(flow.flow).copyTo(visualization_frame);
+                        tritonic::core::opencv::toCvMat(flow.flow).copyTo(visualization_frame);
                     }
                 }
             } else {
@@ -1242,7 +1242,7 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
                        std::to_string(det.bbox.width) + "," + std::to_string(det.bbox.height) +
                        "]");
         cv::Rect safeBbox =
-            neuriplo_tasks::toCvRect(det.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
+            tritonic::core::opencv::toCvRect(det.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
         if (safeBbox.width > 0 && safeBbox.height > 0) {
             cv::rectangle(frame, safeBbox, colors_[static_cast<int>(det.class_id)], 2);
             drawLabel(frame, class_names_[static_cast<int>(det.class_id)], det.class_confidence,
@@ -1251,7 +1251,7 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
     } else if (std::holds_alternative<neuriplo_tasks::InstanceSegmentation>(prediction)) {
         const auto& seg = std::get<neuriplo_tasks::InstanceSegmentation>(prediction);
         cv::Rect safeBbox =
-            neuriplo_tasks::toCvRect(seg.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
+            tritonic::core::opencv::toCvRect(seg.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
         const auto color = colors_[static_cast<int>(seg.class_id)];
         if (!seg.polygons.empty()) {
             const auto drawRing = [&frame, &color](const auto& ring) {
@@ -1280,7 +1280,7 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
 
             cv::Mat mask;
             if (!seg.mask.empty()) {
-                mask = neuriplo_tasks::toCvMat(seg.mask);
+                mask = tritonic::core::opencv::toCvMat(seg.mask);
             } else if (!seg.mask_data.empty()) {
                 mask = cv::Mat(seg.mask_height, seg.mask_width, CV_8UC1,
                                const_cast<uint8_t*>(seg.mask_data.data()));
@@ -1295,19 +1295,19 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
                     cv::addWeighted(roi, 1, colorMask, 0.5, 0, roi);
             }
         }
-    } else if (std::holds_alternative<neuriplo_tasks::PoseEstimation>(prediction)) {
-        drawPose(frame, std::get<neuriplo_tasks::PoseEstimation>(prediction));
+    } else if (std::holds_alternative<neuriplo_tasks::HumanPose2D>(prediction)) {
+        drawPose(frame, std::get<neuriplo_tasks::HumanPose2D>(prediction));
     } else if (std::holds_alternative<neuriplo_tasks::DepthEstimation>(prediction)) {
         const auto& depth = std::get<neuriplo_tasks::DepthEstimation>(prediction);
         if (!depth.normalized_depth.empty()) {
             cv::Mat depth_8u;
-            neuriplo_tasks::toCvMat(depth.normalized_depth).convertTo(depth_8u, CV_8UC1, 255.0);
+            tritonic::core::opencv::toCvMat(depth.normalized_depth).convertTo(depth_8u, CV_8UC1, 255.0);
             cv::applyColorMap(depth_8u, frame, cv::COLORMAP_INFERNO);
         }
     } else if (std::holds_alternative<neuriplo_tasks::OpenVocabDetection>(prediction)) {
         const auto& det = std::get<neuriplo_tasks::OpenVocabDetection>(prediction);
         cv::Rect safeBbox =
-            neuriplo_tasks::toCvRect(det.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
+            tritonic::core::opencv::toCvRect(det.bbox) & cv::Rect(0, 0, frame.cols, frame.rows);
         if (safeBbox.width > 0 && safeBbox.height > 0) {
             cv::rectangle(frame, safeBbox, cv::Scalar(0, 255, 0), 2);
             drawLabel(frame, det.label, det.score, safeBbox.x, safeBbox.y - 1);
@@ -1315,7 +1315,7 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
     }
 }
 
-void App::drawPose(cv::Mat& image, const neuriplo_tasks::PoseEstimation& pose,
+void App::drawPose(cv::Mat& image, const neuriplo_tasks::HumanPose2D& pose,
                    float confidence_threshold) {
     // COCO 17-keypoint skeleton connections
     static const std::vector<std::pair<int, int>> kSkeleton = {

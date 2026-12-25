@@ -52,8 +52,6 @@ else()
   set(VIDEOCAPTURE_REPO "https://github.com/olibartfast/videocapture.git")
 endif()
 
-set(NEURIPLO_TASKS_WITH_OPENCV ON CACHE BOOL "" FORCE)
-
 set(TRITONIC_NEURIPLO_TASKS_SOURCE_DIR "" CACHE PATH
     "Optional local neuriplo-tasks checkout used instead of the pinned release")
 if(TRITONIC_NEURIPLO_TASKS_SOURCE_DIR)
@@ -225,7 +223,6 @@ target_link_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     neuriplo-tasks::neuriplo-tasks
-    neuriplo-tasks::vision-opencv
     neuriplo-tasks::vision-stb
     VideoCapture
     JPEG::JPEG
@@ -324,7 +321,6 @@ if(BUILD_TESTING)
             gtest gtest_main gmock
             tritonic_test_triton_client_headers
             neuriplo-tasks::neuriplo-tasks
-            neuriplo-tasks::vision-opencv
             neuriplo-tasks::vision-stb
             VideoCapture
             JPEG::JPEG
@@ -350,9 +346,11 @@ if(BUILD_TESTING)
         tests/tools/yolo_preprocess_baseline.cpp
     )
     tritonic_apply_strict_warnings(yolo_preprocess_baseline)
+    target_include_directories(yolo_preprocess_baseline PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
     target_link_libraries(yolo_preprocess_baseline PRIVATE
         neuriplo-tasks::neuriplo-tasks
-        neuriplo-tasks::vision-opencv
         ${OpenCV_LIBS}
     )
 

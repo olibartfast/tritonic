@@ -7,7 +7,7 @@
 
 #include <opencv2/imgcodecs.hpp>
 
-#include "neuriplo/tasks/core/vision/opencv_adapter.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
 #include "tritonic/cuda/letterbox_pixel.hpp"
 
@@ -94,7 +94,7 @@ TEST(LetterboxHostTest, MatchesNeuriploTasksYoloPreprocessor) {
         ASSERT_FALSE(image.empty());
 
         const auto bytes =
-            preprocessor.preprocess(neuriplo_tasks::vision::opencv::toImageView(image));
+            preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
         ASSERT_EQ(bytes.size(), 3u * 640 * 640 * sizeof(float));
         const auto* expected = reinterpret_cast<const float*>(bytes.data());
 

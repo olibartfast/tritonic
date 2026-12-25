@@ -1,4 +1,4 @@
-#include "neuriplo/tasks/core/vision/opencv_adapter.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
 
 #include <opencv2/imgcodecs.hpp>
@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
             }
 
             const auto tensor =
-                preprocessor.preprocess(neuriplo_tasks::vision::opencv::toImageView(image));
+                preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
             const auto output = output_dir / (source.stem().string() + ".fp32");
             std::ofstream stream(output, std::ios::binary);
             if (!stream) {

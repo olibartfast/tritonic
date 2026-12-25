@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "neuriplo/tasks/core/vision/opencv_adapter.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
 
 #include <opencv2/core.hpp>
@@ -30,7 +30,7 @@ TEST(YoloPreprocessingContractTest, EmitsRgbFloat32NchwNormalizedToUnitRange) {
     cv::Mat image(1, 1, CV_8UC3, cv::Scalar(10, 20, 30));  // BGR
     neuriplo_tasks::YoloPreprocessor preprocessor({4, 4});
 
-    const auto bytes = preprocessor.preprocess(neuriplo_tasks::vision::opencv::toImageView(image));
+    const auto bytes = preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
 
     ASSERT_EQ(bytes.size(), 3U * 4U * 4U * sizeof(float));
     for (std::size_t pixel = 0; pixel < 16; ++pixel) {
@@ -44,7 +44,7 @@ TEST(YoloPreprocessingContractTest, LetterboxUsesZeroPaddingAndTruncatedScaledSi
     cv::Mat image(2, 3, CV_8UC3, cv::Scalar(10, 20, 30));
     neuriplo_tasks::YoloPreprocessor preprocessor({4, 4});
 
-    const auto bytes = preprocessor.preprocess(neuriplo_tasks::vision::opencv::toImageView(image));
+    const auto bytes = preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
 
     // scale=min(4/3,4/2), so the implementation truncates 2*scale to 2 rows.
     // Centering places those rows at y=1 and y=2, leaving zero rows at y=0,3.
@@ -62,7 +62,7 @@ TEST(YoloPreprocessingContractTest, OddPaddingRemainderFallsOnBottomAndRight) {
     cv::Mat image(1, 4, CV_8UC3, cv::Scalar(255, 255, 255));
     neuriplo_tasks::YoloPreprocessor preprocessor({4, 4});
 
-    const auto bytes = preprocessor.preprocess(neuriplo_tasks::vision::opencv::toImageView(image));
+    const auto bytes = preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
 
     // Three vertical padding rows: integer centering puts one above and two below.
     for (std::size_t x = 0; x < 4; ++x) {

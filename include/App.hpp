@@ -73,7 +73,7 @@ private:
 
     void drawLabel(cv::Mat& image, const std::string& label, float confidence, int x, int y);
 
-    void drawPose(cv::Mat& image, const neuriplo_tasks::PoseEstimation& pose,
+    void drawPose(cv::Mat& image, const neuriplo_tasks::HumanPose2D& pose,
                   float confidence_threshold = 0.5f);
 
     std::vector<cv::Scalar> generateRandomColors(int numColors);
