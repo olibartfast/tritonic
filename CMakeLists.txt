@@ -46,11 +46,11 @@ endif()
 # Set GIT_CONFIG to allow credential helper or use token from environment
 if(DEFINED ENV{GITHUB_TOKEN})
   set(NEURIPLO_TASKS_REPO "https://$ENV{GITHUB_TOKEN}@github.com/olibartfast/neuriplo-tasks.git")
+  set(VIDEOCAPTURE_REPO "https://$ENV{GITHUB_TOKEN}@github.com/olibartfast/videocapture.git")
 else()
   set(NEURIPLO_TASKS_REPO "https://github.com/olibartfast/neuriplo-tasks.git")
+  set(VIDEOCAPTURE_REPO "https://github.com/olibartfast/videocapture.git")
 endif()
-
-set(NEURIPLO_TASKS_WITH_OPENCV ON CACHE BOOL "" FORCE)
 
 set(TRITONIC_NEURIPLO_TASKS_SOURCE_DIR "" CACHE PATH
     "Optional local neuriplo-tasks checkout used instead of the pinned release")
@@ -68,6 +68,18 @@ else()
   )
 endif()
 FetchContent_MakeAvailable(neuriplo-tasks)
+
+# VideoCapture: FFmpeg-backed video capture/writer that replaces the OpenCV videoio usage.
+# Its options are cache variables read while its CMakeLists is configured, so they must be
+# forced before MakeAvailable.
+set(USE_FFMPEG ON CACHE BOOL "" FORCE)
+set(USE_VIDEOWRITER ON CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  videocapture
+  GIT_REPOSITORY ${VIDEOCAPTURE_REPO}
+  GIT_TAG ${VIDEOCAPTURE_VERSION}
+)
+FetchContent_MakeAvailable(videocapture)
 
 
 option(WITH_SHOW_FRAME "Option description" OFF)
@@ -107,6 +119,7 @@ find_package(OpenCV REQUIRED)
 find_package(TritonCommon REQUIRED)
 find_package(TritonClient REQUIRED)
 find_package(CURL REQUIRED)
+find_package(JPEG REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(RapidJSON REQUIRED)
 
@@ -210,7 +223,9 @@ target_link_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     neuriplo-tasks::neuriplo-tasks
-    neuriplo-tasks::vision-opencv
+    neuriplo-tasks::vision-stb
+    VideoCapture
+    JPEG::JPEG
     grpcclient
     httpclient
     ${OpenCV_LIBS}
@@ -225,7 +240,7 @@ endif()
 # bundled protobuf headers; their definitions live in this static library, which the
 # shared client libraries do not export. Release builds inline them away.
 set(TRITONIC_ABSL_CHECK_LIBS)
-foreach(absl_lib log_internal_check_op leak_check strings strings_internal int128
+foreach(absl_lib log_internal_check_op log_internal_nullguard leak_check strings strings_internal int128
         raw_logging_internal throw_delegate base spinlock_wait log_severity)
     set(absl_path "${TRITON_CLIENT_BUILD_DIR}/lib/libabsl_${absl_lib}.a")
     if(EXISTS "${absl_path}")
@@ -306,7 +321,9 @@ if(BUILD_TESTING)
             gtest gtest_main gmock
             tritonic_test_triton_client_headers
             neuriplo-tasks::neuriplo-tasks
-            neuriplo-tasks::vision-opencv
+            neuriplo-tasks::vision-stb
+            VideoCapture
+            JPEG::JPEG
             grpcclient
             httpclient
             ${OpenCV_LIBS}
@@ -329,9 +346,11 @@ if(BUILD_TESTING)
         tests/tools/yolo_preprocess_baseline.cpp
     )
     tritonic_apply_strict_warnings(yolo_preprocess_baseline)
+    target_include_directories(yolo_preprocess_baseline PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+    )
     target_link_libraries(yolo_preprocess_baseline PRIVATE
         neuriplo-tasks::neuriplo-tasks
-        neuriplo-tasks::vision-opencv
         ${OpenCV_LIBS}
     )
 

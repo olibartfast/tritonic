@@ -182,7 +182,7 @@ A CUDA-enabled build still runs on CPU-only machines with the default
 | C++ compiler | GCC 12+ or Clang 15+ (C++20) | everything |
 | CMake | 3.20+ | everything |
 | **Triton server and client libraries** | **26.08** (`tritonserver:26.08-py3`, client `r26.08`) | inference server, client build |
-| **neuriplo-tasks** | **v0.8.2** (auto-fetched) | model pre/postprocessing |
+| **neuriplo-tasks** | **v0.10.0** (auto-fetched) | model pre/postprocessing |
 | TensorRT | 11.2.1.2 (in `tensorrt:26.08-py3`) | building `.engine` / `.plan` models |
 | NVIDIA DALI | 2.2.0 (in `tritonserver:26.08-py3`) | GPU preprocessing ensembles |
 | CUDA Toolkit | 13.3 series | `-DTRITONIC_ENABLE_CUDA=ON`, custom backend |
