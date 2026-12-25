@@ -5,9 +5,7 @@ the checks locally see [Local CI Checks](../../docs/guides/Local_CI_Checks.md).
 
 ## `ci.yml`
 
-**Triggers:** push to `develop`, and pull requests targeting `develop`. Nothing
-else — a pull request against `master` runs no CI at all, so open PRs against
-`develop`.
+**Triggers:** push to `main`, and pull requests targeting `main`. Nothing else.
 
 Five independent jobs, all on `ubuntu-latest`. Each is a separate signal; there is
 no ordering between them.
@@ -34,8 +32,7 @@ Two details worth knowing before relying on a green run:
 
 ## `publish-github-release.yml`
 
-Publishes a GitHub release from the changelog on pushes to `develop` and `master`
-and on tags. No build or test steps.
+Publishes a GitHub release from the changelog on pushes to `main` and on tags. No build or test steps.
 
 ## What CI does not cover
 

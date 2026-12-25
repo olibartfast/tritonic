@@ -2,7 +2,7 @@
 
 # TritonIC — C++ Inference Client
 
-[![CI](https://github.com/olibartfast/tritonic/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/olibartfast/tritonic/actions/workflows/ci.yml)
+[![CI](https://github.com/olibartfast/tritonic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/olibartfast/tritonic/actions/workflows/ci.yml)
 [![C++](https://img.shields.io/badge/language-C++20-blue.svg)](https://en.cppreference.com/w/cpp)
 [![CMake](https://img.shields.io/badge/build%20system-CMake-blue.svg)](https://cmake.org/)
 [![Version](https://img.shields.io/badge/version-0.5.0-blue.svg)](https://github.com/olibartfast/tritonic/releases/tag/v0.5.0)

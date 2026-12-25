@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 # Read version from VERSION file (single source of truth, read by CMake).
-# A `-dev` suffix (e.g. `0.1.0-dev`) marks unreleased work on `develop`.
+# A `-dev` suffix (e.g. `0.1.0-dev`) marks unreleased work on `main`.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PROJECT_VERSION_RAW)
 string(STRIP "${PROJECT_VERSION_RAW}" PROJECT_VERSION_RAW)
 string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" PROJECT_SEMVER "${PROJECT_VERSION_RAW}")

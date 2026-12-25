@@ -2,15 +2,14 @@ name: Publish GitHub Release
 
 on:
   push:
-    branches: [develop, master]
+    branches: [main]
     tags:
       - "v*.*.*"
 
 permissions:
   contents: write
 
-# A release push updates master, develop and the tag at once; the resulting
-# runs race each other to create the same release. Serialize them instead.
+# Tag and trunk pushes may race to publish the same release. Serialize them.
 concurrency:
   group: publish-github-release
 
@@ -30,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          git fetch --force --tags origin '+refs/heads/master:refs/remotes/origin/master'
+          git fetch --force --tags origin '+refs/heads/main:refs/remotes/origin/main'
 
           mapfile -t tags < <(git tag --list 'v*.*.*' --sort=version:refname)
 
@@ -43,8 +42,8 @@ jobs:
             version="${tag#v}"
             tag_commit="$(git rev-list -n 1 "$tag")"
 
-            if ! git merge-base --is-ancestor "$tag_commit" origin/master; then
-              echo "::error::Release tag $tag is not reachable from master."
+            if ! git merge-base --is-ancestor "$tag_commit" origin/main; then
+              echo "::error::Release tag $tag is not reachable from main."
               exit 1
             fi
 

@@ -101,14 +101,14 @@ This page documents the computer vision and multimodal models tested with Triton
 ## Tasks
 
 ### Export Instructions
-- [Object Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/detection/ObjectDetection.md)
-- [Classification](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/classification/Classification.md)
-- [Instance Segmentation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/segmentation/InstanceSegmentation.md)
-- [Optical Flow](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/optical_flow/OpticalFlow.md)
-- [Open Vocabulary Detection](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/open_vocab_detection/OpenVocabDetection.md)
+- [Object Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/detection/ObjectDetection.md)
+- [Classification](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/classification/Classification.md)
+- [Instance Segmentation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/segmentation/InstanceSegmentation.md)
+- [Optical Flow](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/optical_flow/OpticalFlow.md)
+- [Open Vocabulary Detection](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/open_vocab_detection/OpenVocabDetection.md)
 - [Pose Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/human_pose_estimation_2d/HumanPoseEstimation2D.md)
-- [Video Classification](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/video_classification/VideoClassification.md)
-- [Depth Estimation](https://github.com/olibartfast/neuriplo-tasks/blob/master/export/depth_estimation/DepthEstimation.md)
+- [Video Classification](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/video_classification/VideoClassification.md)
+- [Depth Estimation](https://github.com/neuriplo/neuriplo-tasks/blob/main/export/depth_estimation/DepthEstimation.md)
 
 *Other tasks are in TODO list.*
 

@@ -240,4 +240,5 @@ For dynamic input sizes: `--input_sizes="c,h,w"` (e.g., `"3,640,640"` or `"3,640
 
 ## Branch Strategy
 
-Main branch: `master`. Active development on `feature/*` branches, merge via PR.
+Main branch: `main` (trunk-based development). Active development uses short-lived
+branches merged via PR; releases are tagged from `main`.
