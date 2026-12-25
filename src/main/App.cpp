@@ -12,10 +12,10 @@
 #include <thread>
 #include "neuriplo/tasks/core/batch_postprocess.hpp"
 #include "neuriplo/tasks/core/batch_preprocess.hpp"
-#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/core/task_factory.hpp"
 #include "tritonic/core/encoded_image.hpp"
 #include "tritonic/core/gpu_segmentation.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 
 namespace {
 neuriplo_tasks::vision::Image ToTaskImage(const cv::Mat& image) {
@@ -1301,7 +1301,8 @@ void App::renderPrediction(cv::Mat& frame, const neuriplo_tasks::Result& predict
         const auto& depth = std::get<neuriplo_tasks::DepthEstimation>(prediction);
         if (!depth.normalized_depth.empty()) {
             cv::Mat depth_8u;
-            tritonic::core::opencv::toCvMat(depth.normalized_depth).convertTo(depth_8u, CV_8UC1, 255.0);
+            tritonic::core::opencv::toCvMat(depth.normalized_depth)
+                .convertTo(depth_8u, CV_8UC1, 255.0);
             cv::applyColorMap(depth_8u, frame, cv::COLORMAP_INFERNO);
         }
     } else if (std::holds_alternative<neuriplo_tasks::OpenVocabDetection>(prediction)) {

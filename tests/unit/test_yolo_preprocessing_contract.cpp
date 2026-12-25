@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 
 #include <opencv2/core.hpp>
 

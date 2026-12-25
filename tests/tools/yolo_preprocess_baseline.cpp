@@ -1,5 +1,5 @@
-#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 
 #include <opencv2/imgcodecs.hpp>
 
@@ -29,8 +29,7 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("unable to decode image: " + source.string());
             }
 
-            const auto tensor =
-                preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
+            const auto tensor = preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
             const auto output = output_dir / (source.stem().string() + ".fp32");
             std::ofstream stream(output, std::ios::binary);
             if (!stream) {

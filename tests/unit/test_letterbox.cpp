@@ -7,8 +7,8 @@
 
 #include <opencv2/imgcodecs.hpp>
 
-#include "tritonic/core/opencv_interop.hpp"
 #include "neuriplo/tasks/object_detection/detection_preprocessor.hpp"
+#include "tritonic/core/opencv_interop.hpp"
 #include "tritonic/cuda/letterbox_pixel.hpp"
 
 // The CUDA kernel and LetterboxHost share letterbox_pixel.hpp, so these CPU tests cover the
@@ -93,8 +93,7 @@ TEST(LetterboxHostTest, MatchesNeuriploTasksYoloPreprocessor) {
         const cv::Mat image = cv::imread(std::string("data/images/") + name);
         ASSERT_FALSE(image.empty());
 
-        const auto bytes =
-            preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
+        const auto bytes = preprocessor.preprocess(tritonic::core::opencv::toImageView(image));
         ASSERT_EQ(bytes.size(), 3u * 640 * 640 * sizeof(float));
         const auto* expected = reinterpret_cast<const float*>(bytes.data());
 
